@@ -74,7 +74,7 @@ button:disabled{opacity:.55}
           status('QR terbaca. Mengirim data sesi ke EasyCorrection…');
           await stop();
           if(window.opener && !window.opener.closed){
-            window.opener.postMessage({type:'EASYCORRECTION_QR_DECODED',payload:decoded},'https://script.google.com');
+            window.opener.postMessage({type:'EASYCORRECTION_QR_DECODED',payload:decoded},'*');
             status('QR berhasil dibaca. Kembali ke tab EasyCorrection untuk melanjutkan.','ok');
           }else{
             status('QR berhasil dibaca, tetapi halaman EasyCorrection tidak ditemukan. Buka pemindai dari tombol di EasyCorrection, bukan dari tab baru secara manual.','err');
