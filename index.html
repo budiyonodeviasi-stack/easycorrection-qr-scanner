@@ -161,8 +161,15 @@ function returnScannedQr(payloadText){
   if(returnUrlText){
     try{
       const target=new URL(returnUrlText);
-      const allowedHosts=['script.google.com','script.googleusercontent.com'];
-      if(target.protocol!=='https:'||!allowedHosts.includes(target.hostname)){
+      const host=target.hostname.toLowerCase();
+      const isAppsScriptHost=
+        host==='script.google.com' ||
+        host==='script.googleusercontent.com' ||
+        host.endsWith('.script.googleusercontent.com');
+      const isAppsScriptWebAppPath=
+        target.pathname.startsWith('/macros/') ||
+        target.pathname.startsWith('/a/macros/');
+      if(target.protocol!=='https:'||!isAppsScriptHost||!isAppsScriptWebAppPath){
         throw new Error('Alamat kembali bukan URL Web App Google Apps Script yang diizinkan.');
       }
       target.hash='';
