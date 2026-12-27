@@ -175,8 +175,10 @@ function returnScannedQr(payloadText){
       if(target.protocol!=='https:'||!isAllowedAppsScriptUrl){
         throw new Error('Alamat kembali bukan URL Google Apps Script yang diizinkan: '+target.hostname+target.pathname);
       }
+      // Kirim payload sebagai query parameter. Fragmen (#qr=) tidak ikut
+      // dalam request HTTP sehingga tidak dapat dibaca oleh doGet(e).
       target.hash='';
-      target.hash='qr='+encodeURIComponent(payloadText);
+      target.searchParams.set('qr', payloadText);
       hint.textContent='QR berhasil dibaca. Kembali ke EasyCorrection…';
       window.location.replace(target.toString());
       return;
