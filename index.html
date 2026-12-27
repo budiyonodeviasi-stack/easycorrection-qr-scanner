@@ -20,7 +20,11 @@
 <section class="page active" id="join"><div class="heading"><div><h1>Hubungkan HP ke Sesi</h1><div class="muted">Pindai QR sesi dari laptop guru. Kode saja tidak cukup tanpa token QR.</div></div></div><div class="scan-shell"><div class="join-box"><h3>Masuk Sesi Pemindaian</h3><div class="live-qr-panel">
   <p class="note">Pemindai kamera dibuka pada halaman aman terpisah. Setelah QR terbaca, hasilnya kembali otomatis ke EasyCorrection.</p>
   <button class="btn" id="openExternalQrBtn" type="button" onclick="openExternalQrScanner()">📷 BUKA KAMERA PEMINDAI QR</button>
-  <div id="liveQrHint" class="status-line">Siap membuka pemindai QR.</div>
+  <div id="liveQrHint" class="status-line">Kamera akan dibuka langsung pada halaman ini.</div>
+  <div id="qrCameraPanel" style="display:none;margin-top:12px">
+    <div id="qrCameraReader" class="qr-live-reader"></div>
+    <button class="btn light" id="stopLiveQrBtn" type="button" onclick="stopQrScanner()" style="margin-top:10px">TUTUP KAMERA</button>
+  </div>
 </div>
 <label class="muted">Atau tempel data QR sesi</label><textarea id="joinPayload" class="field" rows="4" placeholder='Data QR akan terisi setelah foto QR berhasil dibaca.'></textarea><button class="btn" style="width:100%" onclick="joinFromPayload()">Hubungkan ke Sesi</button><div id="joinMsg" class="status-line">Belum terhubung ke sesi.</div></div><div id="joinedCard" class="join-box" style="display:none;margin-top:14px"><h3 id="joinedTitle">Sesi Penilaian</h3><div class="session-info"><div><small class="muted">Mata Pelajaran</small><b id="joinedSubject">—</b></div><div><small class="muted">Kelas</small><b id="joinedClass">—</b></div><div><small class="muted">Tahun Pelajaran</small><b id="joinedYear">—</b></div><div><small class="muted">Kode Sesi</small><b id="joinedCode">—</b></div></div><p class="note">Identitas siswa dan kunci jawaban tidak dikirim ke perangkat ini. Pengambilan foto pada tahap ini masih berupa pratinjau lokal.</p><h3>Ambil Foto Lembar Jawaban</h3><p class="note">Pilih satu sampai tiga foto. Setiap slot dapat mengambil foto baru atau memilih dari galeri.</p>
 <div class="photo-grid" style="display:grid;grid-template-columns:1fr;gap:14px">
@@ -82,25 +86,101 @@ async function loadScans(id){try{const r=await call('EC_listScans',id);document.
 function setJoinMessage(t,isError){const el=document.getElementById('joinMsg');el.textContent=t;el.style.color=isError?'#c43e4a':'#15966a';}
 function openExternalQrScanner(){
   const hint=document.getElementById('liveQrHint');
+  const panel=document.getElementById('qrCameraPanel');
+  const reader=document.getElementById('qrCameraReader');
+  const button=document.getElementById('openExternalQrBtn');
+
+  if(!window.Html5Qrcode){
+    hint.textContent='Pustaka pemindai QR belum termuat. Periksa koneksi internet lalu muat ulang halaman.';
+    setJoinMessage(hint.textContent,true);
+    return;
+  }
+
+  panel.style.display='block';
+  button.disabled=true;
+  hint.textContent='Meminta izin kamera…';
+  setJoinMessage('Kamera dibuka langsung pada halaman ini. Arahkan kamera ke QR sesi dari laptop.',false);
+
   try{
-    // Return URL dibuat dari halaman Web App yang sedang digunakan, bukan URL deployment hard-coded.
-    const returnUrl=new URL(window.location.href);
-    returnUrl.searchParams.set('page','mobile');
-    returnUrl.hash='';
-    const scannerUrl=new URL('https://budiyonodeviasi-stack.github.io/easycorrection-qr-scanner/');
-    scannerUrl.searchParams.set('returnUrl',returnUrl.toString());
-    const win=window.open(scannerUrl.toString(),'_blank');
-    if(!win){
-      hint.textContent='Browser memblokir tab pemindai. Izinkan pop-up, lalu tekan tombol pemindai kembali.';
+    qrScanner=new Html5Qrcode('qrCameraReader');
+    qrScanner.start(
+      {facingMode:'environment'},
+      {fps:10,qrbox:(w,h)=>({width:Math.min(260,w*0.78),height:Math.min(260,h*0.78)})},
+      async decodedText=>{
+        if(!decodedText)return;
+        hint.textContent='QR terbaca. Menyiapkan pengembalian ke EasyCorrection…';
+        button.disabled=false;
+        const scanner=qrScanner;
+        qrScanner=null;
+        try{if(scanner)await scanner.stop();}catch(e){}
+        try{if(scanner)await scanner.clear();}catch(e){}
+        panel.style.display='none';
+        returnScannedQr(decodedText);
+      },
+      ()=>{}
+    ).then(()=>{
+      hint.textContent='Kamera aktif. Arahkan ke QR sesi pada layar laptop.';
+    }).catch(err=>{
+      qrScanner=null;
+      panel.style.display='none';
+      button.disabled=false;
+      const message='Kamera tidak dapat dibuka: '+(err&&err.message?err.message:String(err));
+      hint.textContent=message;
+      setJoinMessage(message,true);
+    });
+  }catch(err){
+    qrScanner=null;
+    panel.style.display='none';
+    button.disabled=false;
+    const message='Gagal memulai pemindai QR: '+(err.message||err);
+    hint.textContent=message;
+    setJoinMessage(message,true);
+  }
+}
+
+async function stopQrScanner(){
+  const scanner=qrScanner;
+  qrScanner=null;
+  if(scanner){
+    try{await scanner.stop();}catch(e){}
+    try{await scanner.clear();}catch(e){}
+  }
+  const panel=document.getElementById('qrCameraPanel');
+  const button=document.getElementById('openExternalQrBtn');
+  if(panel)panel.style.display='none';
+  if(button)button.disabled=false;
+  const hint=document.getElementById('liveQrHint');
+  if(hint)hint.textContent='Kamera ditutup. Tekan tombol pemindai untuk mencoba kembali.';
+}
+
+function returnScannedQr(payloadText){
+  const hint=document.getElementById('liveQrHint');
+  let returnUrlText='';
+  try{returnUrlText=new URLSearchParams(window.location.search).get('returnUrl')||'';}catch(e){}
+
+  if(returnUrlText){
+    try{
+      const target=new URL(returnUrlText);
+      const allowedHosts=['script.google.com','script.googleusercontent.com'];
+      if(target.protocol!=='https:'||!allowedHosts.includes(target.hostname)){
+        throw new Error('Alamat kembali bukan URL Web App Google Apps Script yang diizinkan.');
+      }
+      target.hash='';
+      target.hash='qr='+encodeURIComponent(payloadText);
+      hint.textContent='QR berhasil dibaca. Kembali ke EasyCorrection…';
+      window.location.replace(target.toString());
+      return;
+    }catch(err){
+      hint.textContent='QR terbaca, tetapi alamat kembali tidak valid: '+(err.message||err);
       setJoinMessage(hint.textContent,true);
       return;
     }
-    hint.textContent='Pemindai GitHub Pages dibuka. Setelah QR terbaca, halaman akan kembali otomatis ke sesi EasyCorrection.';
-    setJoinMessage('Menunggu pemindaian QR…',false);
-  }catch(e){
-    hint.textContent='Gagal menyiapkan tautan kembali ke EasyCorrection: '+(e.message||e);
-    setJoinMessage(hint.textContent,true);
   }
+
+  const field=document.getElementById('joinPayload');
+  if(field)field.value=payloadText;
+  hint.textContent='QR berhasil dibaca. Data QR tersedia untuk disalin atau dihubungkan.';
+  setJoinMessage('QR terbaca. Tidak ditemukan alamat kembali ke EasyCorrection.',false);
 }
 window.addEventListener('message',async function(event){
   if(event.origin!=='https://budiyonodevi asi-stack.github.io'.replace(' ','') )return;
