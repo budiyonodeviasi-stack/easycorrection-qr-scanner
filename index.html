@@ -1,100 +1,146 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#123c68">
-<title>EasyCorrection — Live QR Scanner</title>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<!DOCTYPE html><html lang="id"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EasyCorrection Mobile</title>
 <style>
-:root{font-family:Inter,Arial,sans-serif;color:#20344a;background:#f2f7fb}
-*{box-sizing:border-box}
-body{margin:0;padding:20px 14px 36px}
-main{max-width:560px;margin:0 auto;background:#fff;border:1px solid #dce8f2;border-radius:22px;padding:22px;box-shadow:0 12px 36px #173b5b12}
-.brand{font-weight:800;color:#123c68;font-size:20px}
-.sub{color:#667789;line-height:1.55;margin:8px 0 20px}
-button{width:100%;border:0;border-radius:13px;background:#087fc4;color:white;font-size:17px;font-weight:750;padding:16px;margin:7px 0;min-height:54px}
-button.secondary{background:#eaf2f8;color:#23445e}
-button:disabled{opacity:.55}
-#reader{width:100%;overflow:hidden;border-radius:16px;background:#101820;margin:14px 0;min-height:0}
-#reader video{width:100%!important;border-radius:16px}
-.status{background:#eef5fa;border-radius:12px;padding:13px;line-height:1.5;margin-top:12px;overflow-wrap:anywhere}
-.status.ok{background:#e9f7ef;color:#17633a}
-.status.err{background:#fff0f0;color:#a52d38}
-.small{font-size:13px;color:#718096;line-height:1.5}
-</style>
-</head>
-<body>
-<main>
-  <div class="brand">EasyCorrection</div>
-  <h2>Live QR Scanner</h2>
-  <p class="sub">Tekan tombol, arahkan kamera belakang HP ke QR sesi pada layar laptop. QR akan dibaca otomatis.</p>
-  <button id="start" type="button">📷 MULAI PINDAI QR</button>
-  <button id="stop" class="secondary" type="button" hidden>Hentikan kamera</button>
-  <div id="reader"></div>
-  <div id="status" class="status">Kamera belum diaktifkan.</div>
-  <p class="small">Halaman ini hanya membaca QR. Token sesi dikirim kembali ke halaman EasyCorrection yang membukanya; token tidak disimpan di halaman ini.</p>
-</main>
-<script>
-(function(){
-  const statusEl=document.getElementById('status');
-  const startBtn=document.getElementById('start');
-  const stopBtn=document.getElementById('stop');
-  let scanner=null, handling=false;
+:root{--navy:#123c68;--blue:#1674c8;--sky:#eaf4ff;--gold:#e8b94e;--ink:#20344a;--muted:#718096;--line:#e3eaf2;--bg:#f4f7fb;--green:#15966a;--orange:#d88719;--red:#d84d58}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}button,input,select{font:inherit}.app{display:flex;min-height:100vh}.side{width:248px;background:linear-gradient(180deg,#10365f,#174e82);color:#fff;padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;gap:11px;align-items:center;padding:4px 8px 28px}.brandmark{width:42px;height:42px;border-radius:13px;background:#fff;color:var(--blue);display:grid;place-items:center;font-size:23px;font-weight:900}.brand b{font-size:17px;display:block}.brand small{opacity:.75}.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:#dbeafe;text-align:left;padding:13px 14px;border-radius:11px;cursor:pointer}.nav button.active,.nav button:hover{background:#2677ba;color:#fff}.connection{margin-top:auto;border:1px solid #ffffff38;border-radius:13px;padding:13px;font-size:12px}.connection strong{display:block;color:#8cf0c1;margin-top:5px}.sidefoot{height:5px;background:linear-gradient(90deg,#1674c8 65%,var(--gold));margin:18px 4px 0;border-radius:9px}.main{flex:1;min-width:0}.top{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:15px}.school{font-size:13px;background:#eef5fc;border-radius:30px;padding:9px 14px;color:var(--navy)}.profile{font-size:13px;font-weight:700}.profile small{display:block;color:var(--muted);font-weight:400}.content{padding:28px;max-width:1500px;margin:auto}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.heading h1{margin:0 0 6px;font-size:26px;color:var(--navy)}.muted{color:var(--muted);font-size:13px}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn.green{background:var(--green)}.btn.light{background:#edf4fb;color:var(--navy)}.btn.outline{background:white;border:1px solid var(--line);color:var(--ink)}.stats{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:14px;margin-bottom:18px}.stat,.card{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 15px #173d6410}.stat{padding:17px}.stat small{color:var(--muted)}.stat b{display:block;font-size:27px;margin-top:7px;color:var(--navy)}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:17px}.card{padding:20px;margin-bottom:17px}.card h3{margin:0 0 15px;color:var(--navy);font-size:16px}.session{display:grid;grid-template-columns:1fr 190px;gap:18px;align-items:center}.details{display:grid;gap:12px;font-size:14px}.qr{border:1px dashed #a9c4df;background:#f7fbff;border-radius:14px;padding:18px;text-align:center}.qr .code{font-size:22px;font-weight:800;color:var(--blue);letter-spacing:2px;margin:8px 0}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.progress{height:10px;background:#e9eff5;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;width:0;height:100%;background:var(--green)}.legend{display:grid;gap:10px;font-size:13px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--green)}.page{display:none}.page.active{display:block}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-weight:600}.pill{display:inline-block;border-radius:20px;padding:5px 9px;background:#fff3dc;color:#a9680c;font-size:11px}.pill.ok{background:#e4f7ee;color:#13845c}.field{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;margin:6px 0 13px}.mobile-only{display:none}.empty{padding:28px;text-align:center;color:var(--muted)}
+@media(max-width:1050px){.side{width:205px}.stats{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:680px){.app{display:block}.side{width:auto;padding:12px;display:block}.brand{padding:4px 5px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px}.connection,.sidefoot{display:none}.top{height:58px;padding:0 14px}.content{padding:16px}.heading h1{font-size:21px}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:13px}.stat b{font-size:22px}.session{grid-template-columns:1fr}.qr{max-width:260px;margin:auto;width:100%}.table-wrap{overflow:auto}.table{min-width:650px}.desktop-only{display:none}.mobile-only{display:block}}
 
-  function status(message,kind){
-    statusEl.textContent=message;
-    statusEl.className='status'+(kind?' '+kind:'');
-  }
-  async function stop(){
-    if(scanner){
-      try{if(scanner.isScanning)await scanner.stop();}catch(e){}
-      try{await scanner.clear();}catch(e){}
-      scanner=null;
+.qr-preview{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:16px;background:#f3f9ff;border:1px solid #d6e7f7;border-radius:14px}.qr-preview #qrCode{background:#fff;padding:10px;border-radius:10px;min-width:150px;min-height:150px;display:grid;place-items:center}.qr-preview .qr-meta{flex:1;min-width:180px}.qr-preview .qr-code-text{font-size:24px;font-weight:900;letter-spacing:2px;color:var(--blue)}
+.scan-shell{max-width:720px;margin:0 auto}.join-box{padding:22px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 18px #173d6410}.join-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.camera-frame{margin-top:14px;border-radius:14px;overflow:hidden;background:#10243a;min-height:80px}.camera-frame video{width:100%;display:block}.scan-result{margin-top:14px;padding:15px;background:#f2f8ff;border:1px solid #d7e7f7;border-radius:12px}.session-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.session-info div{background:#f6f9fc;padding:12px;border-radius:10px}.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.photo-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.note{font-size:12px;color:var(--muted);line-height:1.5}.status-line{margin-top:10px;font-size:13px;color:var(--muted)}.qr-photo-tools{display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8fbff}.qr-photo-stage{position:relative;width:100%;margin:0 auto 12px;background:#10243a;border-radius:8px;overflow:hidden}.qr-photo-stage img{display:block;width:100%;height:100%;object-fit:fill;margin:0}.qr-crop-window{position:absolute;border:3px solid #16a1ff;box-shadow:0 0 0 9999px rgba(5,18,32,.48);border-radius:4px;pointer-events:none}.qr-crop-window:after{content:"AREA QR";position:absolute;left:0;top:0;background:#0879c9;color:#fff;font-size:10px;font-weight:800;padding:3px 6px;border-radius:0 0 5px 0}.qr-slider{display:grid;grid-template-columns:95px 1fr 42px;gap:8px;align-items:center;margin:9px 0;font-size:13px}.qr-slider input{width:100%}.qr-tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:680px){.join-actions{grid-template-columns:1fr}.session-info{grid-template-columns:1fr 1fr}.photo-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* R6 MOBILE PORTRAIT */
+@media(max-width:900px){body{background:#f2f6fb}.app{display:block;min-height:100vh}.side{display:none}.top{height:56px;padding:0 14px}.school{display:none}.content{padding:12px;max-width:560px}.heading h1{font-size:21px}.scan-shell{max-width:100%}.join-box{padding:15px;border-radius:16px}.session-info{grid-template-columns:1fr 1fr}.answer-slots{display:grid;grid-template-columns:1fr;gap:12px}.answer-slot{border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px}.slot-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.slot-actions .btn{min-height:46px}.answer-preview{width:100%;max-height:280px;object-fit:contain;background:#eef2f6;border-radius:9px;margin-top:10px}.check-btn{width:100%;min-height:54px;margin-top:16px;font-size:16px}.qr-photo-stage{max-height:55vh}.qr-photo-stage img{max-height:55vh;object-fit:contain}.qr-slider{grid-template-columns:90px 1fr 40px}.join-actions{grid-template-columns:1fr 1fr}.join-actions .btn{min-height:48px}}
+@media(min-width:901px){.side{display:none}.content{max-width:560px;padding:14px}.top{height:56px}.answer-slots{display:grid;grid-template-columns:1fr;gap:12px}.answer-slot{border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px}.slot-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.answer-preview{width:100%;max-height:280px;object-fit:contain;margin-top:10px}.check-btn{width:100%;min-height:54px;margin-top:16px}}
+
+.live-qr-panel{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.qr-live-reader{width:100%;max-width:520px;margin:0 auto;overflow:hidden;border-radius:16px;background:#101820;min-height:0}
+.qr-live-reader video{width:100%!important;height:auto!important;object-fit:cover;border-radius:14px}
+.qr-live-reader #qr-shaded-region{border-width:0!important}
+#startLiveQrBtn,#stopLiveQrBtn{width:100%;min-height:50px}
+</style></head><body><div class="app"><aside class="side"><div class="brand"><div class="brandmark">✓</div><div><b>EasyCorrection</b><small>Smart Assessment Scanning</small></div></div><nav class="nav"><button class="active" data-page="join">▣　Pemindaian HP</button></nav><div class="connection">Terhubung dengan EasySchool<strong>● Menunggu konfigurasi API</strong></div><div class="sidefoot"></div></aside><main class="main"><header class="top"><div><b>EasyCorrection <span class="muted">v3.0 R1</span></b></div><div style="display:flex;align-items:center;gap:16px"><span class="school">Sekolah terhubung melalui API</span><div class="profile" id="actor">Akun Guru<small>EasyCorrection Desktop</small></div></div></header><div class="content">
+<section class="page active" id="join"><div class="heading"><div><h1>Hubungkan HP ke Sesi</h1><div class="muted">Pindai QR sesi dari laptop guru. Kode saja tidak cukup tanpa token QR.</div></div></div><div class="scan-shell"><div class="join-box"><h3>Masuk Sesi Pemindaian</h3><div class="live-qr-panel">
+  <p class="note">Pemindai kamera dibuka pada halaman aman terpisah. Setelah QR terbaca, hasilnya kembali otomatis ke EasyCorrection.</p>
+  <button class="btn" id="openExternalQrBtn" type="button" onclick="openExternalQrScanner()">📷 BUKA KAMERA PEMINDAI QR</button>
+  <div id="liveQrHint" class="status-line">Siap membuka pemindai QR.</div>
+</div>
+<label class="muted">Atau tempel data QR sesi</label><textarea id="joinPayload" class="field" rows="4" placeholder='Data QR akan terisi setelah foto QR berhasil dibaca.'></textarea><button class="btn" style="width:100%" onclick="joinFromPayload()">Hubungkan ke Sesi</button><div id="joinMsg" class="status-line">Belum terhubung ke sesi.</div></div><div id="joinedCard" class="join-box" style="display:none;margin-top:14px"><h3 id="joinedTitle">Sesi Penilaian</h3><div class="session-info"><div><small class="muted">Mata Pelajaran</small><b id="joinedSubject">—</b></div><div><small class="muted">Kelas</small><b id="joinedClass">—</b></div><div><small class="muted">Tahun Pelajaran</small><b id="joinedYear">—</b></div><div><small class="muted">Kode Sesi</small><b id="joinedCode">—</b></div></div><p class="note">Identitas siswa dan kunci jawaban tidak dikirim ke perangkat ini. Pengambilan foto pada tahap ini masih berupa pratinjau lokal.</p><h3>Ambil Foto Lembar Jawaban</h3><p class="note">Pilih satu sampai tiga foto. Setiap slot dapat mengambil foto baru atau memilih dari galeri.</p>
+<div class="photo-grid" style="display:grid;grid-template-columns:1fr;gap:14px">
+  <div class="join-box"><b>Foto 1 — Lembar pertama</b><input class="field" type="file" accept="image/*" capture="environment" onchange="pickAnswerPhoto(1,event)"><img id="ansPrev1" alt="Pratinjau foto 1" hidden style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;margin-top:8px"></div>
+  <div class="join-box"><b>Foto 2 — Lembar kedua (opsional)</b><input class="field" type="file" accept="image/*" capture="environment" onchange="pickAnswerPhoto(2,event)"><img id="ansPrev2" alt="Pratinjau foto 2" hidden style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;margin-top:8px"></div>
+  <div class="join-box"><b>Foto 3 — Lembar ketiga (opsional)</b><input class="field" type="file" accept="image/*" capture="environment" onchange="pickAnswerPhoto(3,event)"><img id="ansPrev3" alt="Pratinjau foto 3" hidden style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;margin-top:8px"></div>
+</div>
+<div id="photoMsg" class="status-line">Belum ada foto dipilih.</div>
+<button class="btn" type="button" style="width:100%;margin-top:14px" onclick="startReviewCheck()">PERIKSA / KOREKSI</button>
+<div id="reviewMsg" class="status-line" role="status" aria-live="polite">Pilih minimal satu foto, lalu tekan PERIKSA / KOREKSI.</div></div></div></section></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script>
+let qrScanner=null;let joinedSession=null;let currentSessionQrPayload="";let state={sessions:[],selectedSession:null};function call(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||e)))[name](...args));}
+function showPage(id){if(id!=='join')stopQrScanner();document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='sessions')loadBootstrap();if(id==='verify'&&state.selectedSession)loadScans(state.selectedSession);}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+async function init(){try{const h=await call('EC_health');document.getElementById('health').textContent='Database aktif • '+h.database+' • '+h.version;document.getElementById('actor').innerHTML=(h.actor||'Akun Guru')+'<small>Pengguna terautentikasi</small>';await loadBootstrap();showPage('join');await consumeQrReturn();}catch(e){document.getElementById('health').textContent=e.message;}}
+async function loadBootstrap(){try{const b=await call('EC_bootstrap');state.sessions=b.sessions||[];document.getElementById('nSessions').textContent=state.sessions.length;renderSessions();}catch(e){document.getElementById('sessionList').textContent=e.message;}}
+function renderSessions(){const el=document.getElementById('sessionList');if(!state.sessions.length){el.innerHTML='<div class="empty">Belum ada sesi pemindaian.</div>';return;}el.innerHTML='<div class="table-wrap"><table class="table"><thead><tr><th>Kode</th><th>Asesmen</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+state.sessions.map(s=>`<tr><td><b>${esc(s.session_code)}</b></td><td>${esc(s.assessment_id)}</td><td><span class="pill ok">${esc(s.status)}</span></td><td><button class="btn light" onclick="openSessionQr('${esc(s.session_id)}')">Detail / QR</button></td></tr>`).join('')+'</tbody></table></div>';}
+async function createSession(){const id=document.getElementById('assessmentId').value.trim(),name=document.getElementById('assessmentName').value.trim(),type=document.getElementById('assessmentType').value;let assessment;try{assessment=JSON.parse(document.getElementById('assessmentJson').value.trim());}catch(e){msg('JSON paket asesmen tidak valid.');return;}if(!id||!name){msg('ID dan nama asesmen wajib diisi.');return;}assessment.assessmentId=id;assessment.title=name;assessment.type=type;try{const r=await call('EC_createSession',{assessmentId:id,assessment:assessment,schoolId:assessment.schoolId||''});msg('Sesi berhasil dibuat. QR siap dipindai dari HP.');document.getElementById('createdQr').style.display='flex';document.getElementById('createdCode').textContent=r.session.code;document.getElementById('qrCode').innerHTML='';const qrPayload={sessionId:r.session.sessionId,code:r.session.code,token:r.session.token};if(window.QRCode){new QRCode(document.getElementById('qrCode'),{text:JSON.stringify(qrPayload),width:150,height:150});}else{document.getElementById('qrCode').textContent='Pustaka QR belum termuat';}await loadBootstrap();showPage('join');}catch(e){msg(e.message);}}
+
+async function openSessionQr(id){
+  state.selectedSession=id;
+  const box=document.getElementById('sessionQrDetail');
+  const msgEl=document.getElementById('detailQrMessage');
+  box.style.display='block';
+  msgEl.textContent='Menerbitkan token QR sesi…';
+  document.getElementById('detailQrCode').innerHTML='';
+  try{
+    const r=await call('EC_issueSessionQr',id);
+    if(!r||!r.ok||!r.qrPayload)throw new Error('Data QR tidak diterima dari server.');
+    currentSessionQrPayload=r.qrPayload;
+    const session=r.session||{};
+    document.getElementById('detailSessionCode').textContent=session.code||'—';
+    document.getElementById('detailSessionMeta').textContent='Status: '+(session.status||'—')+' • Berlaku sampai: '+(session.expiresAt||'—');
+    if(window.QRCode){
+      new QRCode(document.getElementById('detailQrCode'),{text:r.qrPayload,width:170,height:170});
+      msgEl.textContent='QR sesi siap dipindai dari HP.';
+    }else{
+      msgEl.textContent='Pustaka QR belum termuat. Periksa koneksi internet.';
     }
-    stopBtn.hidden=true;
-    startBtn.disabled=false;
-  }
-  async function start(){
-    if(!window.Html5Qrcode){
-      status('Modul pemindai gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.','err');
+  }catch(e){msgEl.textContent=e.message||String(e);}
+}
+function copySessionQr(){
+  if(!currentSessionQrPayload){document.getElementById('detailQrMessage').textContent='Belum ada data QR untuk disalin.';return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(currentSessionQrPayload).then(()=>document.getElementById('detailQrMessage').textContent='Data QR berhasil disalin.').catch(()=>fallbackCopyQr());
+  }else fallbackCopyQr();
+}
+function fallbackCopyQr(){
+  const t=document.createElement('textarea');t.value=currentSessionQrPayload;document.body.appendChild(t);t.select();
+  try{document.execCommand('copy');document.getElementById('detailQrMessage').textContent='Data QR berhasil disalin.';}
+  catch(e){document.getElementById('detailQrMessage').textContent='Gagal menyalin data QR.';}
+  t.remove();
+}
+
+function msg(t){document.getElementById('createMsg').textContent=t;}
+async function selectSession(id){state.selectedSession=id;showPage('verify');await loadScans(id);}
+async function loadScans(id){try{const r=await call('EC_listScans',id);document.getElementById('scanList').innerHTML=r.scans.length?'<div class="table-wrap"><table class="table"><thead><tr><th>ID Scan</th><th>Nama</th><th>ID Siswa</th><th>Status</th></tr></thead><tbody>'+r.scans.map(s=>`<tr><td>${esc(s.scan_id)}</td><td>${esc(s.student_name_snapshot)}</td><td>${esc(s.student_id)}</td><td>${esc(s.status)}</td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Belum ada hasil scan pada sesi ini.</div>';}catch(e){document.getElementById('scanList').textContent=e.message;}}
+
+function setJoinMessage(t,isError){const el=document.getElementById('joinMsg');el.textContent=t;el.style.color=isError?'#c43e4a':'#15966a';}
+function openExternalQrScanner(){
+  const hint=document.getElementById('liveQrHint');
+  try{
+    // Return URL dibuat dari halaman Web App yang sedang digunakan, bukan URL deployment hard-coded.
+    const returnUrl=new URL(window.location.href);
+    returnUrl.searchParams.set('page','mobile');
+    returnUrl.hash='';
+    const scannerUrl=new URL('https://budiyonodeviasi-stack.github.io/easycorrection-qr-scanner/');
+    scannerUrl.searchParams.set('returnUrl',returnUrl.toString());
+    const win=window.open(scannerUrl.toString(),'_blank');
+    if(!win){
+      hint.textContent='Browser memblokir tab pemindai. Izinkan pop-up, lalu tekan tombol pemindai kembali.';
+      setJoinMessage(hint.textContent,true);
       return;
     }
-    await stop();
-    scanner=new Html5Qrcode('reader',{verbose:false});
-    startBtn.disabled=true;
-    status('Meminta izin kamera…');
-    try{
-      await scanner.start(
-        {facingMode:'environment'},
-        {fps:12,qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*0.72);return {width:s,height:s};},aspectRatio:1},
-        async decoded=>{
-          if(handling)return;
-          handling=true;
-          status('QR terbaca. Mengirim data sesi ke EasyCorrection…');
-          await stop();
-          if(window.opener && !window.opener.closed){
-            window.opener.postMessage({type:'EASYCORRECTION_QR_DECODED',payload:decoded},'*');
-            status('QR berhasil dibaca. Kembali ke tab EasyCorrection untuk melanjutkan.','ok');
-          }else{
-            status('QR berhasil dibaca, tetapi halaman EasyCorrection tidak ditemukan. Buka pemindai dari tombol di EasyCorrection, bukan dari tab baru secara manual.','err');
-            startBtn.disabled=false;
-          }
-          handling=false;
-        },
-        ()=>{}
-      );
-      stopBtn.hidden=false;
-      status('Kamera aktif. Arahkan HP ke QR di layar laptop.');
-    }catch(err){
-      await stop();
-      const msg=err&&err.message?err.message:String(err);
-      status('Kamera tidak dapat dibuka: '+msg+'. Pastikan izin kamera diberikan dan halaman dibuka melalui HTTPS.','err');
-    }
+    hint.textContent='Pemindai GitHub Pages dibuka. Setelah QR terbaca, halaman akan kembali otomatis ke sesi EasyCorrection.';
+    setJoinMessage('Menunggu pemindaian QR…',false);
+  }catch(e){
+    hint.textContent='Gagal menyiapkan tautan kembali ke EasyCorrection: '+(e.message||e);
+    setJoinMessage(hint.textContent,true);
   }
-  startBtn.addEventListener('click',start);
-  stopBtn.addEventListener('click',async()=>{await stop();status('Pemindaian dihentikan.');});
-})();
-</script>
-</body>
-</html>
+}
+window.addEventListener('message',async function(event){
+  if(event.origin!=='https://budiyonodevi asi-stack.github.io'.replace(' ','') )return;
+  const data=event.data;
+  if(!data||data.type!=='EASYCORRECTION_QR_DECODED'||typeof data.payload!=='string')return;
+  const field=document.getElementById('joinPayload');
+  if(!field)return;
+  field.value=data.payload;
+  document.getElementById('liveQrHint').textContent='QR terbaca. Memvalidasi sesi…';
+  await joinFromPayload();
+  if(joinedSession){
+    document.getElementById('liveQrHint').textContent='Berhasil terhubung ke sesi.';
+  }else{
+    document.getElementById('liveQrHint').textContent='QR terbaca, tetapi sesi gagal divalidasi.';
+  }
+});
+async function consumeQrReturn(){
+  const rawHash=window.location.hash;
+  if(!rawHash||!rawHash.startsWith('#qr='))return;
+  let payloadText='';
+  try{payloadText=new URLSearchParams(rawHash.slice(1)).get('qr')||'';}catch(e){}
+  // Hapus bearer token dari address bar dan riwayat halaman sesegera mungkin.
+  try{history.replaceState(null,'',window.location.pathname+window.location.search);}catch(e){}
+  if(!payloadText){setJoinMessage('Data QR kembali kosong. Silakan pindai ulang.',true);return;}
+  document.getElementById('joinPayload').value=payloadText;
+  document.getElementById('liveQrHint').textContent='QR terbaca. Memvalidasi token sesi…';
+  await joinFromPayload();
+  if(joinedSession){
+    document.getElementById('liveQrHint').textContent='Berhasil terhubung ke sesi EasyCorrection.';
+  }else{
+    document.getElementById('liveQrHint').textContent='QR terbaca, tetapi validasi sesi gagal. Periksa masa berlaku QR.';
+  }
+}
+
+async function joinFromPayload(){let payload;try{payload=JSON.parse(document.getElementById('joinPayload').value.trim());}catch(e){setJoinMessage('Data QR tidak valid. Pindai QR sesi dari laptop guru.',true);return;}if(!payload.sessionId||!payload.code||!payload.token){setJoinMessage('QR tidak memuat identitas sesi dan token yang lengkap.',true);return;}try{setJoinMessage('Memvalidasi sesi…',false);const r=await call('EC_joinSessionByToken',payload);if(!r||!r.ok||!r.joined)throw new Error('Sesi tidak dapat dihubungkan.');joinedSession=r;document.getElementById('joinedCard').style.display='block';document.getElementById('joinedTitle').textContent=r.assessment.title||'Sesi Penilaian';document.getElementById('joinedSubject').textContent=r.assessment.subject||'—';document.getElementById('joinedClass').textContent=r.assessment.className||'—';document.getElementById('joinedYear').textContent=r.assessment.schoolYear||'—';document.getElementById('joinedCode').textContent=r.session.code;setJoinMessage('Berhasil terhubung ke sesi aktif.',false);document.getElementById('joinPayload').value='';}catch(e){setJoinMessage(e.message||String(e),true);}}
+function previewPhotos(event){const files=Array.from(event.target.files||[]);const box=document.getElementById('photoPreview');box.innerHTML='';if(files.length>3){event.target.value='';document.getElementById('photoMsg').textContent='Maksimal 3 foto. Silakan pilih ulang.';return;}if(files.some(f=>!f.type.startsWith('image/'))){event.target.value='';document.getElementById('photoMsg').textContent='File harus berupa gambar.';return;}files.forEach(f=>{const img=document.createElement('img');img.alt='Pratinjau lembar jawaban';img.src=URL.createObjectURL(f);box.appendChild(img);});document.getElementById('photoMsg').textContent=files.length+' foto dipilih. Belum diunggah atau diproses.';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+init();
+
+const answerPhotoFiles={1:null,2:null,3:null}; const answerPhotoUrls={1:null,2:null,3:null};
+function pickAnswerPhoto(slot,event){const f=event.target.files&&event.target.files[0];if(!f)return;if(!f.type||!f.type.startsWith('image/')){document.getElementById('photoMsg').textContent='File foto tidak valid.';event.target.value='';return;}if(answerPhotoUrls[slot])URL.revokeObjectURL(answerPhotoUrls[slot]);answerPhotoFiles[slot]=f;answerPhotoUrls[slot]=URL.createObjectURL(f);const img=document.getElementById('ansPrev'+slot);img.src=answerPhotoUrls[slot];img.hidden=false;const count=Object.values(answerPhotoFiles).filter(Boolean).length;document.getElementById('photoMsg').textContent=count+' foto dipilih dari maksimal 3.';event.target.value='';}
+function startReviewCheck(){const files=Object.values(answerPhotoFiles).filter(Boolean);const out=document.getElementById('reviewMsg');if(!joinedSession){out.textContent='Hubungkan HP ke sesi terlebih dahulu.';return;}if(files.length<1){out.textContent='Ambil atau pilih minimal 1 foto lembar jawaban.';return;}out.textContent='Pemeriksaan foto siap: '+files.length+' foto tersedia. Namun OCR/AI, pencocokan identitas siswa, dan unggah aman belum terhubung pada backend R6 ini. Foto belum dikirim atau disimpan. Jangan gunakan untuk penilaian nyata sampai integrasi tersebut selesai.';}
+</script></body></html>
