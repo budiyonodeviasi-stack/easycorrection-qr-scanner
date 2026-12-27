@@ -162,15 +162,18 @@ function returnScannedQr(payloadText){
     try{
       const target=new URL(returnUrlText);
       const host=target.hostname.toLowerCase();
-      const isAppsScriptHost=
-        host==='script.google.com' ||
+      const isScriptGoogleHost=host==='script.google.com';
+      const isGoogleusercontentHost=
         host==='script.googleusercontent.com' ||
         host.endsWith('.script.googleusercontent.com');
-      const isAppsScriptWebAppPath=
-        target.pathname.startsWith('/macros/') ||
-        target.pathname.startsWith('/a/macros/');
-      if(target.protocol!=='https:'||!isAppsScriptHost||!isAppsScriptWebAppPath){
-        throw new Error('Alamat kembali bukan URL Web App Google Apps Script yang diizinkan.');
+      // URL Apps Script dapat berupa /macros/... atau URL iframe userCodeAppPanel
+      // pada subdomain script.googleusercontent.com.
+      const isAllowedAppsScriptUrl=
+        (isScriptGoogleHost &&
+          (target.pathname.startsWith('/macros/') || target.pathname.startsWith('/a/macros/'))) ||
+        isGoogleusercontentHost;
+      if(target.protocol!=='https:'||!isAllowedAppsScriptUrl){
+        throw new Error('Alamat kembali bukan URL Google Apps Script yang diizinkan: '+target.hostname+target.pathname);
       }
       target.hash='';
       target.hash='qr='+encodeURIComponent(payloadText);
